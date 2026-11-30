@@ -11,7 +11,7 @@
  *
  * Funciones: NORMDIST, NORM.DIST, NORMSDIST, NORM.S.DIST, EXPONDIST, EXPON.DIST, EXP, LN, LOG, LOG10, SQRT, POWER, PI,
  * ABS, ROUND, MAX, MIN, SUM, AVERAGE, COUNT, SUMPRODUCT, STDEV, STDEV.S, STDEVP, STDEV.P, VAR.S, VAR.P, MEDIAN, MODE, DEVSQ, COUNTIF, COUNTIFS,
- * IF, IFERROR, AND, OR, NOT, TRUE, FALSE, TEXT, N, TIME. Operadores: + - * / ^ & % = <> < > <= >=.
+ * IF, IFERROR, AND, OR, NOT, TRUE, FALSE, TEXT, N, TIME, SMALL, INDEX, MATCH, ROUNDUP, INT, FLOOR, SUMSQ, SUMIF, CHIDIST, CHIINV. Operadores: + - * / ^ & % = <> < > <= >=.
  * Referencias: A1, $A$1, A1:B5, Hoja!A1, 'Mi hoja'!A1:B5.
  */
 (function (root, factory) {
@@ -347,6 +347,67 @@
   };
   FN.COUNTIF = function (a) { return a.length === 2 ? FN.COUNTIFS(a) : E.VALUE; };
 
+  /* ---- funciones añadidas para el libro de supervivencia (sesión 6) ---- */
+  function flat(v) { var o = [], j, k; if (isRange(v)) { for (j = 0; j < v.rows.length; j++) for (k = 0; k < v.rows[j].length; k++) o.push(v.rows[j][k]); } else o.push(v); return o; }
+  FN.SMALL = function (a) {
+    var k = toNum(a[1]); if (isErr(k)) return k;
+    var n = flat(a[0]).filter(function (x) { return typeof x === 'number'; }).sort(function (x, y) { return x - y; });
+    k = Math.trunc(k); return k < 1 || k > n.length ? E.NUM : n[k - 1];
+  };
+  FN.INDEX = function (a) {
+    var r = a[0], i = toNum(a[1]), j = a.length > 2 ? toNum(a[2]) : 0;
+    if (isErr(i)) return i; if (isErr(j)) return j;
+    if (!isRange(r)) return i <= 1 && j <= 1 ? r : E.REF;
+    i = Math.trunc(i); j = Math.trunc(j);
+    if (r.nr === 1 && a.length === 2) { j = i; i = 1; } else if (r.nc === 1 && a.length === 2) { j = 1; }
+    if (i === 0) i = 1; if (j === 0) j = 1;
+    if (i < 1 || j < 1 || i > r.nr || j > r.nc) return E.REF;
+    var v = r.rows[i - 1][j - 1]; return v == null ? 0 : v;
+  };
+  FN.MATCH = function (a) {
+    var x = a[0], t = a.length > 2 ? toNum(a[2]) : 1, v = flat(a[1]), i;
+    if (isErr(t)) return t;
+    if (t === 0) { for (i = 0; i < v.length; i++) if (v[i] === x || (typeof v[i] === 'string' && typeof x === 'string' && v[i].toLowerCase() === x.toLowerCase())) return i + 1; return E.NA; }
+    var best = -1;
+    for (i = 0; i < v.length; i++) { if (typeof v[i] !== 'number' || typeof x !== 'number') continue; if (t > 0 ? v[i] <= x : v[i] >= x) best = i; else break; }
+    return best < 0 ? E.NA : best + 1;
+  };
+  FN.ROUNDUP = function (a) {
+    var x = toNum(a[0]), d = toNum(a[1]); if (isErr(x)) return x; if (isErr(d)) return d;
+    var m = Math.pow(10, Math.trunc(d)), y = Math.abs(x) * m, r = Math.ceil(y - 1e-9) / m; return x < 0 ? -r : r;
+  };
+  FN.INT = function (a) { var x = toNum(a[0]); return isErr(x) ? x : Math.floor(x); };
+  FN.FLOOR = function (a) {
+    var x = toNum(a[0]), g = toNum(a[1]); if (isErr(x)) return x; if (isErr(g)) return g;
+    if (g === 0) return 0; if (x > 0 && g < 0) return E.NUM;
+    return Math.floor(x / g + 1e-12) * g;
+  };
+  FN.SUMSQ = function (a) { var n = numbers(a); return isErr(n) ? n : n.reduce(function (s, x) { return s + x * x; }, 0); };
+  FN.SUMIF = function (a) {
+    if (a.length < 2 || !isRange(a[0])) return E.VALUE;
+    var pred = criterion(a[1]), sr = a.length > 2 && isRange(a[2]) ? a[2] : a[0], tot = 0, j, k, x;
+    for (j = 0; j < a[0].nr; j++) for (k = 0; k < a[0].nc; k++) if (pred(a[0].rows[j][k])) { x = sr.rows[j] && sr.rows[j][k]; if (typeof x === 'number') tot += x; }
+    return tot;
+  };
+  /** Cola superior de la χ² (gamma incompleta regularizada Q(df/2, x/2)). */
+  function lgamma(z) { var c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5], y = z, t = z + 5.5, s = 1.000000000190015, j; t -= (z + 0.5) * Math.log(t); for (j = 0; j < 6; j++) s += c[j] / ++y; return -t + Math.log(2.5066282746310005 * s / z); }
+  function gammaQ(a, x) {
+    if (x <= 0) return 1;
+    var gln = lgamma(a), i, sum, del, ap, b, c, d, h, an;
+    if (x < a + 1) { ap = a; sum = del = 1 / a; for (i = 0; i < 300; i++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-14) break; } return 1 - sum * Math.exp(-x + a * Math.log(x) - gln); }
+    b = x + 1 - a; c = 1 / 1e-300; d = 1 / b; h = d;
+    for (i = 1; i < 300; i++) { an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; del = d * c; h *= del; if (Math.abs(del - 1) < 1e-14) break; }
+    return Math.exp(-x + a * Math.log(x) - gln) * h;
+  }
+  FN.CHIDIST = function (a) { var x = toNum(a[0]), df = toNum(a[1]); if (isErr(x)) return x; if (isErr(df)) return df; df = Math.trunc(df); return x < 0 || df < 1 ? E.NUM : gammaQ(df / 2, x / 2); };
+  FN.CHIINV = function (a) {
+    var p = toNum(a[0]), df = toNum(a[1]); if (isErr(p)) return p; if (isErr(df)) return df; df = Math.trunc(df);
+    if (p <= 0 || p > 1 || df < 1) return E.NUM;
+    var lo = 0, hi = 1, i; while (gammaQ(df / 2, hi / 2) > p && hi < 1e6) hi *= 2;
+    for (i = 0; i < 200; i++) { var mid = (lo + hi) / 2; if (gammaQ(df / 2, mid / 2) > p) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  };
+
   /* ---- funciones «perezosas» (solo evalúan la rama necesaria) ---- */
   var LAZY = {
     IF: function (args, ev) {
@@ -487,7 +548,24 @@
       }
       case 'un': { var x = scalar(ev(n.x)); var nx = toNum(x); return isErr(nx) ? nx : -nx; }
       case 'pct': { var px = toNum(scalar(ev(n.x))); return isErr(px) ? px : px / 100; }
-      case 'bin': return binary(n.op, scalar(ev(n.l)), scalar(ev(n.r)), book);
+      case 'bin': {
+        var bl = ev(n.l), br = ev(n.r);
+        /* Aritmética matricial: (rango − escalar)^2 dentro de SUMPRODUCT, etc. */
+        if ((isRange(bl) && bl.nr * bl.nc > 1) || (isRange(br) && br.nr * br.nc > 1)) {
+          var ref = isRange(bl) && bl.nr * bl.nc > 1 ? bl : br, rr = [], ri, rj, lv, rv;
+          for (ri = 0; ri < ref.nr; ri++) {
+            var line = [];
+            for (rj = 0; rj < ref.nc; rj++) {
+              lv = isRange(bl) ? (bl.nr * bl.nc > 1 ? (bl.rows[ri] && bl.rows[ri][rj]) : bl.rows[0][0]) : bl;
+              rv = isRange(br) ? (br.nr * br.nc > 1 ? (br.rows[ri] && br.rows[ri][rj]) : br.rows[0][0]) : br;
+              line.push(binary(n.op, lv == null ? 0 : lv, rv == null ? 0 : rv, book));
+            }
+            rr.push(line);
+          }
+          return { rows: rr, nr: ref.nr, nc: ref.nc, sheet: ref.sheet };
+        }
+        return binary(n.op, scalar(bl), scalar(br), book);
+      }
       case 'fn': {
         var name = canonical(n.name);
         if (LAZY[name]) return LAZY[name](n.args, ev);
