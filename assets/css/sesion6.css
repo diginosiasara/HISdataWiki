@@ -58,6 +58,7 @@
 
 .s6-hero .stat>span,.stats .stat>span{display:block}
 .stats .stat__value{font-size:1.5rem}
+<<<<<<< HEAD
 
 /* ---- calculadora paso a paso (widgets/calc-pasos.js) ---- */
 .cp__tabs{display:flex;gap:.45rem;flex-wrap:wrap;margin:0 0 var(--sp-4)}
@@ -94,3 +95,5 @@
 .cp__all{margin-top:var(--sp-4)}
 .cp__mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;word-break:break-all}
 @media (prefers-reduced-motion:reduce){.cp__key{transition:none}}
+=======
+>>>>>>> 926684f46e8368e74c33dbb73448d0d5f0b8b5c6
