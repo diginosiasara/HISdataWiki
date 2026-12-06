@@ -3,6 +3,8 @@
 Aplicación estática (HTML + CSS + JS, sin dependencias ni servidor) con la misma estructura que el simulacro de ejemplo.
 Se abre con `evaluacion/index.html` o desde la wiki publicada en `/evaluacion/`.
 
+- **Enlace a la wiki**: cada pregunta lleva un campo `w` = [ruta de la página, título, apartado] que apunta a la página de la wiki (`descriptiva/`, `probabilidad/`, `sis/`, `uf4/`, `uf5/`, `uf6/`) donde se explica. Se muestra junto a «Consultar» en la corrección, los resultados y el banco; el apartado se resalta con un enlace de fragmento de texto (`#:~:text=`), y si el navegador no lo admite abre la página igualmente.
+
 ## Contenido
 - **521 preguntas** tipo test (4 opciones; 6 de verdadero/falso con 2) en **30 apartados** de las 6 UF:
   - 115 del *Banco de preguntas VED UF1–UF4* (Kahoot): con pista, explicación y nota.
