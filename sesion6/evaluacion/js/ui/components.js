@@ -8,7 +8,7 @@ const table=(cap,heads,rows)=>`<div class="tw"><table><caption>${esc(cap)}</capt
 const level=(q,rec)=>`<span class="badge" style="color:var(--mute)">Dificultad: ${P.diff.LV[P.diff.level(q,rec)-1]}</span>`;
 const tag=(q,rec)=>`<p class="m">${ufBadge(q.uf)} Apdo. ${q.ud} · ${esc(q.tema)} ${level(q,rec)}${q.tipo==='ampliado'?' <span class="badge" style="color:var(--mute)">Ampliado</span>':q.tipo==='cuestionario'?' <span class="badge" style="color:var(--mute)">Cuestionario</span>':q.tipo==='repaso'?' <span class="badge" style="color:var(--mute)">Repaso Kahoot</span>':''}</p>`;
 const wikiUrl=w=>'../../'+encodeURI(w[0])+(w[2]?'#:~:text='+encodeURIComponent(w[2]).replace(/-/g,'%2D'):'');
-const wiki=q=>q.w?` · <a href="${esc(wikiUrl(q.w))}" target="_blank" rel="noopener">wiki: ${esc(q.w[1])}${q.w[2]?' › '+esc(q.w[2]):''}<span class="sr"> (se abre en una pestaña nueva)</span></a>`:'';
+const wiki=q=>q.w?` · <a href="${esc(wikiUrl(q.w))}" target="_blank" rel="noopener">wiki: ${esc(q.w[1])}<span class="sr"> (se abre en una pestaña nueva)</span></a>`:'';
 const ref=q=>`<p class="m ref"><b>Consultar:</b> ${esc(q.uf)} · ${esc(q.sec)} · <a href="${P.bank.manualUrl(q.uf,q.p)}" target="_blank" rel="noopener">manual, p. ${q.p}<span class="sr"> (se abre en una pestaña nueva)</span></a>${wiki(q)}</p>`;
 const note=q=>q.n?`<p class="m"><b>Nota:</b> ${esc(q.n)}</p>`:'';
 P.ui={icon:P.icons.icon,cls,ufBadge,bar,ring,table,tag,ref,note};
