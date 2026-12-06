@@ -4,7 +4,7 @@ Aplicación estática (HTML + CSS + JS, sin dependencias ni servidor) con la mis
 Se abre con `evaluacion/index.html` o desde la wiki publicada en `/evaluacion/`.
 
 ## Contenido
-- **521 preguntas** tipo test (4 opciones) en **30 apartados** de las 6 UF:
+- **521 preguntas** tipo test (4 opciones; 6 de verdadero/falso con 2) en **30 apartados** de las 6 UF:
   - 115 del *Banco de preguntas VED UF1–UF4* (Kahoot): con pista, explicación y nota.
   - 38 del test de la wiki (`recursos/simulacro-examen`).
   - 69 de los **cuestionarios de evaluación** UF1–UF6 (se omitieron 21 repetidas de UF1–UF2). Los ficheros no marcan la correcta: se dedujo y se contrastó con los manuales.
