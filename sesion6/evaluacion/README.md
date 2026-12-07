@@ -6,16 +6,13 @@ Se abre con `evaluacion/index.html` o desde la wiki publicada en `/evaluacion/`.
 - **Enlace a la wiki**: cada pregunta lleva un campo `w` = [ruta de la página, título, apartado] que apunta a la página de la wiki (`descriptiva/`, `probabilidad/`, `sis/`, `uf4/`, `uf5/`, `uf6/`) donde se explica. Se muestra junto a «Consultar» en la corrección, los resultados y el banco; el apartado se resalta con un enlace de fragmento de texto (`#:~:text=`), y si el navegador no lo admite abre la página igualmente.
 
 ## Contenido
-- **521 preguntas** tipo test (4 opciones; 6 de verdadero/falso con 2) en **30 apartados** de las 6 UF:
-  - 115 del *Banco de preguntas VED UF1–UF4* (Kahoot): con pista, explicación y nota.
-  - 38 del test de la wiki (`recursos/simulacro-examen`).
-  - 69 de los **cuestionarios de evaluación** UF1–UF6 (se omitieron 21 repetidas de UF1–UF2). Los ficheros no marcan la correcta: se dedujo y se contrastó con los manuales.
-  - 120 del **Repaso Kahoot** UAX227 (`tipo: repaso`): vídeo transcrito con pistas, explicación y página del manual UF1–UF6 (se omitieron 16 que ya estaban en el banco; 6 son verdadero/falso con 2 opciones y 3 eran abiertas, a las que se añadieron opciones).
-  - 73 de refuerzo (revisión de los manuales) en los apartados con menos cobertura de UF1–UF4.
-  - 106 nuevas de **UF5** (sistemas de clasificación de pacientes) y **UF6** (calidad asistencial), redactadas a partir de los manuales.
-- Cada pregunta indica apartado y **página del manual** (enlace directo al PDF en `manuales/`).
-- Modos **examen** (cronómetro, fallo = −⅓, blanco = 0) y **práctica** (pistas −0,1 y corrección inmediata).
-- Páginas: simulacro, conocimiento (puntos clave por apartado), banco con soluciones, resultados y progreso (se guarda en el navegador; exportable a JSON).
+- **434 preguntas** tipo test (4 opciones; 5 de verdadero/falso con 2) en **30 apartados** de las 6 UF, sin preguntas repetidas (se conserva la mejor redacción de cada una):
+  - 107 de tipo `original`: Banco de preguntas VED UF1–UF4 (Kahoot), con pista, explicación y nota.
+  - 207 de tipo `ampliado`: test de la wiki (`recursos/simulacro-examen`) y preguntas de refuerzo revisadas con los manuales.
+  - 51 de tipo `cuestionario`: cuestionarios de evaluación UF1–UF6. Los ficheros no marcan la correcta: se dedujo y se contrastó con los manuales.
+  - 69 de tipo `repaso`: Repaso Kahoot UAX227 (vídeo transcrito con pistas, explicación y página del manual). Tres eran abiertas y se les añadieron opciones.
+- **Opciones de longitud parecida**: ninguna clave supera en más de un 20 % al distractor más largo (en el banco original la correcta era la más larga en el 60 % de las preguntas).
+- **Orden de respuestas**: en cada sesión la correcta ocupa una posición distinta de la última vez que salió esa pregunta y distinta de la de la pregunta anterior, y las posiciones se reparten por igual (`plan` en `js/domain/session.js`; la última posición se guarda en `records.pos`).
 
 ## Estructura
 - `data/questions.js`, `catalog.js`, `knowledge.js`: datos (temario, páginas, preguntas).
