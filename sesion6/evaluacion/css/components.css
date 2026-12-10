@@ -59,3 +59,6 @@ summary{gap:.8rem}
 .btn.glass{text-decoration:none}
 .btn.big{box-shadow:0 6px 16px rgba(15,42,61,.35)}
 .prog i{background:linear-gradient(90deg,var(--acc),var(--u2))}
+
+/* Escalamiento de aprendizaje con IA (config, simulacro y resultados) */
+.ia{border-left:6px solid var(--acc);background:var(--soft)}.ia h3,.ia h4{margin:.2rem 0 .4rem}.ia-sum{margin:.4rem 0;padding-left:1.2rem}.ia-sum li{margin:.2rem 0}fieldset:disabled{opacity:.55}

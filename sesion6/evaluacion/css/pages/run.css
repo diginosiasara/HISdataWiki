@@ -37,3 +37,5 @@
 .timer.pr{font:700 1rem system-ui}
 .timer.low{background:var(--badb)}
 .qd{border-radius:.8rem}
+
+.ia-bar{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.2rem 0 .8rem;padding:.5rem .8rem;border-radius:.6rem;background:var(--soft);border:1px solid var(--line);font-size:.92rem}

@@ -2,10 +2,15 @@
 (function(P){'use strict';
 const {esc,fmtT}=P.u,sc=P.scoring,I=P.ui.icon,LET='ABCD';P.views=P.views||{};
 const dotLabel=(q,i)=>`Pregunta ${i+1}${sc.answered(q)?', respondida':', sin responder'}${q.flag?', marcada para revisar':''}${q.lock?(sc.correct(q)?', correcta':', incorrecta'):''}`;
-P.views.run={dotLabel,
+const AR={sube:'▲ sube',baja:'▼ baja',mantiene:'● se mantiene','amplía':'＋ amplía'};
+/* Indicador del escalamiento con IA: exigencia actual, tendencia y resultado del último bloque. */
+const iaLine=(s,q,fail)=>{const ia=s.ia,L=P.ailearn,last=ia.log[ia.log.length-1],ef=Math.round(Math.min(3,Math.max(1,P.diff.eff(q,fail[q.k]))));
+ return `${I('bulb',16)} <b>IA adaptativa activa</b> · exigencia actual: <b>${L.lvl(ia.L)}</b>${last?` (${AR[last.act]}; último bloque ${last.acc} % de acierto)`:' (se ajusta cada 5 respuestas)'} · esta pregunta: ${P.diff.LV[ef-1]}${ia.ext?` · ${ia.ext} ampliación${ia.ext>1?'es':''}`:''}`};
+P.views.run={dotLabel,iaLine,
  html:({s,fail})=>{const q=s.qs[s.i],n=s.qs.length,lk=q.lock,done=s.qs.filter(sc.answered).length;
  return`<h2>${s.mode==='examen'?'Examen':'Práctica'} · pregunta ${s.i+1} de ${n}</h2>
  <div class="top">${s.total?`<span class="timer">${I('clock')}<span id="tm">${fmtT(P.session.left(s))}</span></span>`:`<span class="timer pr">${I('bulb')} Práctica</span>`}<span id="cnt" class="pill">${done} respondidas</span><button class="btn ghost sm" data-a="end">Finalizar</button></div>
+ ${s.ia?`<p class="ia-bar" id="ia" aria-live="polite">${iaLine(s,q,fail)}</p>`:''}
  ${P.ui.bar((s.i+1)/n,`Progreso: pregunta ${s.i+1} de ${n}`)}
  <ol class="nav" aria-label="Ir a la pregunta">${s.qs.map((x,i)=>`<li><button type="button" class="qd${sc.answered(x)?' ans':''}${x.flag?' fl':''}${x.lock?(sc.correct(x)?' ok':' no'):''}" data-a="j" data-v="${i}" ${i===s.i?'aria-current="step"':''} aria-label="${dotLabel(x,i)}">${i+1}</button></li>`).join('')}</ol>
  <article class="card"><form id="qf"><fieldset ${lk?'disabled':''}><legend class="qt" id="qtxt" tabindex="-1"><span class="qn" aria-hidden="true">${s.i+1}</span><span>${esc(q.q)}</span></legend>

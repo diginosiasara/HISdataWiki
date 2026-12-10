@@ -15,3 +15,4 @@
 .mode:has(input:checked){border-color:var(--acc);background:var(--soft);box-shadow:inset 0 0 0 1px var(--acc)}
 .mode:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .resume{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;border-left:6px solid var(--acc)}.resume .btn{text-decoration:none}
+
